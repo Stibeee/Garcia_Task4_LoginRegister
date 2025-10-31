@@ -1,0 +1,147 @@
+import 'package:flutter/material.dart';
+import 'package:task4_login_register/login.dart';
+
+class RegisterPage extends StatefulWidget {
+  const RegisterPage({super.key});
+
+  @override
+  State<RegisterPage> createState() => _RegisterPageState();
+}
+
+class _RegisterPageState extends State<RegisterPage> {
+  final TextEditingController _fullnameController = TextEditingController();
+  final TextEditingController _usernameController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
+  final TextEditingController _confirmPasswordController = TextEditingController();
+  final TextEditingController _genderController = TextEditingController();
+  final TextEditingController _civilStatusController = TextEditingController();
+  final TextEditingController _birthdateController = TextEditingController();
+
+  void _register () {
+    if (_fullnameController.text.isEmpty ||
+        _usernameController.text.isEmpty ||
+        _passwordController.text.isEmpty ||
+        _confirmPasswordController.text.isEmpty ||
+        _genderController.text.isEmpty ||
+        _civilStatusController.text.isEmpty ||
+        _birthdateController.text.isEmpty){
+        ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please Fill out all the fields.')),
+        );
+        return;
+    }
+    if (_passwordController.text != _confirmPasswordController.text){
+        ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Password does not match.')),
+        );
+        return;
+    }
+    Navigator.push(context, 
+    MaterialPageRoute(builder: (context) => LoginPage(),
+    ),
+    );
+  }
+  InputDecoration _inputDecoration (String label, IconData icon){
+      return InputDecoration(
+        labelText: label,
+        prefixIcon: Icon(icon),
+        border:const OutlineInputBorder(
+          borderRadius: BorderRadius.all(Radius.circular(12)),
+        ),
+        );
+    }
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Garcia Activity 4'),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            TextField(
+              controller: _fullnameController,
+              decoration: _inputDecoration('Fullname', Icons.person),
+            ),
+            const SizedBox(height: 15),
+            TextField(
+              controller: _usernameController,
+              decoration: _inputDecoration('username', Icons.account_circle),
+            ),
+            const SizedBox(height: 15),
+            TextField(
+              controller: _passwordController,
+              decoration: _inputDecoration('Password', Icons.lock),
+            ),
+            const SizedBox(height: 15),
+            TextField(
+              controller: _confirmPasswordController,
+              decoration: _inputDecoration('Confirm Password', Icons.lock),
+            ),
+            const SizedBox(height: 15),
+            TextField(
+              controller: _genderController,
+              decoration: _inputDecoration('Gender', Icons.male_rounded),
+            ),
+            const SizedBox(height: 15),
+            TextField(
+              controller: _civilStatusController,
+              decoration: _inputDecoration('Civil Status', Icons.people),
+            ),
+            const SizedBox(height: 15),
+            TextField(
+              controller: _birthdateController,
+              readOnly: true,
+              decoration: InputDecoration(
+                labelText: 'Birthdate',
+                prefixIcon: const Icon(Icons.calendar_today),
+                border: const OutlineInputBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(12)),
+                ),
+                hintText: "MM/DD/YYYY",
+              ),
+              onTap: () async {
+                FocusScope.of(context).requestFocus(FocusNode()); // Prevent keyboard from opening
+                
+                DateTime? pickedDate = await showDatePicker(
+                  context: context,
+                  initialDate: DateTime(2000), // default selected date
+                  firstDate: DateTime(1960),   // earliest date allowed
+                  lastDate: DateTime.now(),    // latest allowed = today
+                );
+
+                if (pickedDate != null) {
+                  setState(() {
+                    _birthdateController.text =
+                        "${pickedDate.month.toString().padLeft(2,'0')}/"
+                        "${pickedDate.day.toString().padLeft(2,'0')}/"
+                        "${pickedDate.year}";
+                  });
+                }
+              },
+            ),
+
+            const SizedBox(height: 25),
+            ElevatedButton(onPressed: _register,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.lightBlue,
+              minimumSize: const Size.fromHeight(50),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            child: const Text('Register',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+
+            ),
+            ),
+            )
+          ],
+        ), 
+      ),
+    );
+  }
+}
